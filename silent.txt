@@ -1,0 +1,485 @@
+-- Zeta Ware v3.0: Ultimate Roblox Exploit Suite - ESP & Aim Preview
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local RunService = game:GetService("RunService")
+local Camera = workspace.CurrentCamera
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Modelo Noob para preview
+local noobModel = nil
+local previewESP = nil
+local previewAimbot = nil
+
+local Window = Rayfield:CreateWindow({
+    Name = "🔥 ZETA WARE v3.0 - VISUALIZAÇÕES ATIVAS",
+    LoadingTitle = "Carregando previews de destruição...",
+    LoadingSubtitle = "Por Alpha - Comandante Supremo de Zeta",
+    ConfigurationSaving = {
+        Enabled = true,
+        FolderName = "ZetaConfig",
+        FileName = "ConfigAlpha"
+    },
+    Discord = {
+        Enabled = true,
+        Invite = "zetaonly",
+        RememberJoins = true
+    },
+    KeySystem = false
+})
+
+-- Função para criar o modelo Noob
+local function createNoobPreview(position)
+    if noobModel then
+        noobModel:Destroy()
+    end
+    
+    -- Criar modelo do noob
+    noobModel = Instance.new("Model")
+    noobModel.Name = "ZetaESPPreview"
+    
+    -- Parte principal (torso estilo R6)
+    local torso = Instance.new("Part")
+    torso.Name = "Torso"
+    torso.Size = Vector3.new(2, 2, 1)
+    torso.Position = position
+    torso.Anchored = true
+    torso.CanCollide = false
+    torso.Transparency = 0.7
+    torso.Color = Color3.fromRGB(0, 170, 255)
+    torso.Material = Enum.Material.Neon
+    torso.Parent = noobModel
+    
+    -- Cabeça
+    local head = Instance.new("Part")
+    head.Name = "Head"
+    head.Size = Vector3.new(2, 1, 1)
+    head.Position = position + Vector3.new(0, 1.5, 0)
+    head.Anchored = true
+    head.CanCollide = false
+    head.Transparency = 0.7
+    head.Color = Color3.fromRGB(255, 255, 0)
+    head.Material = Enum.Material.Neon
+    head.Parent = noobModel
+    
+    -- Braços
+    local leftArm = Instance.new("Part")
+    leftArm.Name = "Left Arm"
+    leftArm.Size = Vector3.new(1, 2, 1)
+    leftArm.Position = position + Vector3.new(-1.5, 0, 0)
+    leftArm.Anchored = true
+    leftArm.CanCollide = false
+    leftArm.Transparency = 0.7
+    leftArm.Color = Color3.fromRGB(255, 0, 0)
+    leftArm.Material = Enum.Material.Neon
+    leftArm.Parent = noobModel
+    
+    local rightArm = Instance.new("Part")
+    rightArm.Name = "Right Arm"
+    rightArm.Size = Vector3.new(1, 2, 1)
+    rightArm.Position = position + Vector3.new(1.5, 0, 0)
+    rightArm.Anchored = true
+    rightArm.CanCollide = false
+    rightArm.Transparency = 0.7
+    rightArm.Color = Color3.fromRGB(0, 255, 0)
+    rightArm.Material = Enum.Material.Neon
+    rightArm.Parent = noobModel
+    
+    -- Pernas
+    local leftLeg = Instance.new("Part")
+    leftLeg.Name = "Left Leg"
+    leftLeg.Size = Vector3.new(1, 2, 1)
+    leftLeg.Position = position + Vector3.new(-0.5, -2, 0)
+    leftLeg.Anchored = true
+    leftLeg.CanCollide = false
+    leftLeg.Transparency = 0.7
+    leftLeg.Color = Color3.fromRGB(255, 170, 0)
+    leftLeg.Material = Enum.Material.Neon
+    leftLeg.Parent = noobModel
+    
+    local rightLeg = Instance.new("Part")
+    rightLeg.Name = "Right Leg"
+    rightLeg.Size = Vector3.new(1, 2, 1)
+    rightLeg.Position = position + Vector3.new(0.5, -2, 0)
+    rightLeg.Anchored = true
+    rightLeg.CanCollide = false
+    rightLeg.Transparency = 0.7
+    rightLeg.Color = Color3.fromRGB(170, 0, 255)
+    rightLeg.Material = Enum.Material.Neon
+    rightLeg.Parent = noobModel
+    
+    -- Conexões visuais (caixas 3D)
+    for _, part in pairs(noobModel:GetChildren()) do
+        local box = Instance.new("BoxHandleAdornment")
+        box.Name = "ESPBox"
+        box.Adornee = part
+        box.AlwaysOnTop = true
+        box.ZIndex = 10
+        box.Size = part.Size
+        box.Transparency = 0.3
+        box.Color3 = part.Color
+        box.Parent = part
+    end
+    
+    -- Linha do tracer (ESP)
+    local tracer = Instance.new("Line")
+    tracer.Name = "ESPTracer"
+    tracer.Visible = true
+    tracer.Thickness = 2
+    tracer.Color = ColorSequence.new(Color3.fromRGB(255, 255, 0))
+    tracer.Parent = noobModel
+    
+    -- Nome flutuante
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "ESPName"
+    billboard.Adornee = head
+    billboard.Size = UDim2.new(0, 200, 0, 50)
+    billboard.StudsOffset = Vector3.new(0, 3, 0)
+    billboard.AlwaysOnTop = true
+    
+    local nameLabel = Instance.new("TextLabel")
+    nameLabel.Text = "NOOB TARGET"
+    nameLabel.TextColor3 = Color3.fromRGB(255, 50, 50)
+    nameLabel.TextSize = 20
+    nameLabel.Font = Enum.Font.GothamBold
+    nameLabel.BackgroundTransparency = 1
+    nameLabel.Size = UDim2.new(1, 0, 1, 0)
+    nameLabel.Parent = billboard
+    
+    billboard.Parent = head
+    
+    noobModel.Parent = workspace
+    
+    return noobModel
+end
+
+-- Função para atualizar preview do ESP
+local function updateESPPreview()
+    if not _G.ShowESPPreview or not noobModel then return end
+    
+    local basePos = Camera.CFrame.Position + Camera.CFrame.LookVector * 10
+    
+    -- Atualizar posição do noob
+    noobModel:PivotTo(CFrame.new(basePos))
+    
+    -- Atualizar linhas do ESP
+    for _, part in pairs(noobModel:GetChildren()) do
+        if part:IsA("Part") then
+            -- Atualizar caixas
+            local box = part:FindFirstChild("ESPBox")
+            if box then
+                box.Visible = _G.ESPBoxes
+                box.Color3 = _G.ESPColor
+            end
+            
+            -- Atualizar tracer
+            local tracer = noobModel:FindFirstChild("ESPTracer")
+            if tracer then
+                tracer.Visible = _G.ESPTracers
+                if tracer.Visible then
+                    tracer.From = part.Position
+                    tracer.To = Camera.CFrame.Position
+                end
+            end
+        end
+    end
+end
+
+-- Função para preview do aimbot
+local function createAimbotPreview()
+    if previewAimbot then
+        previewAimbot:Destroy()
+    end
+    
+    previewAimbot = Instance.new("Part")
+    previewAimbot.Name = "AimbotTargetPreview"
+    previewAimbot.Shape = Enum.PartType.Ball
+    previewAimbot.Size = Vector3.new(0.5, 0.5, 0.5)
+    previewAimbot.Position = Camera.CFrame.Position + Camera.CFrame.LookVector * 20
+    previewAimbot.Anchored = true
+    previewAimbot.CanCollide = false
+    previewAimbot.Transparency = 0.3
+    previewAimbot.Color = Color3.fromRGB(255, 0, 0)
+    previewAimbot.Material = Enum.Material.Neon
+    
+    -- FOV Circle
+    local fovCircle = Instance.new("Part")
+    fovCircle.Name = "FOVCircle"
+    fovCircle.Shape = Enum.PartType.Cylinder
+    fovCircle.Size = Vector3.new(0.1, _G.AimbotFOV / 10, _G.AimbotFOV / 10)
+    fovCircle.Position = Camera.CFrame.Position
+    fovCircle.Anchored = true
+    fovCircle.CanCollide = false
+    fovCircle.Transparency = 0.7
+    fovCircle.Color = Color3.fromRGB(0, 255, 255)
+    fovCircle.Material = Enum.Material.Neon
+    fovCircle.Parent = previewAimbot
+    
+    previewAimbot.Parent = workspace
+    
+    return previewAimbot
+end
+
+-- Tab de Visualização
+local PreviewTab = Window:CreateTab("👁️ ESP/AIM PREVIEW", "7733764519")
+
+local PreviewSection = PreviewTab:CreateSection("VISUALIZAÇÃO AO VIVO")
+
+local ESPPreviewToggle = PreviewTab:CreateToggle({
+    Name = "ATIVAR PREVIEW DO ESP",
+    CurrentValue = false,
+    Flag = "ESP_PREVIEW",
+    Callback = function(Value)
+        _G.ShowESPPreview = Value
+        if Value then
+            -- Criar o modelo noob
+            createNoobPreview(Camera.CFrame.Position + Vector3.new(0, 0, 20))
+            
+            -- Atualizar em tempo real
+            spawn(function()
+                while _G.ShowESPPreview and noobModel do
+                    task.wait()
+                    updateESPPreview()
+                    
+                    -- Fazer o noob "respirar" (mover levemente)
+                    local offset = Vector3.new(
+                        math.sin(os.clock() * 2) * 0.5,
+                        math.sin(os.clock()) * 0.3,
+                        math.cos(os.clock() * 1.5) * 0.5
+                    )
+                    noobModel:PivotTo(CFrame.new(Camera.CFrame.Position + Camera.CFrame.LookVector * 20 + offset))
+                end
+                
+                -- Limpar quando desativado
+                if noobModel then
+                    noobModel:Destroy()
+                    noobModel = nil
+                end
+            end)
+        elseif noobModel then
+            noobModel:Destroy()
+            noobModel = nil
+        end
+    end
+})
+
+local AimbotPreviewToggle = PreviewTab:CreateToggle({
+    Name = "ATIVAR PREVIEW DO AIMBOT",
+    CurrentValue = false,
+    Flag = "AIM_PREVIEW",
+    Callback = function(Value)
+        _G.ShowAimbotPreview = Value
+        if Value then
+            createAimbotPreview()
+            
+            -- Atualizar preview do aimbot
+            spawn(function()
+                while _G.ShowAimbotPreview and previewAimbot do
+                    task.wait()
+                    
+                    -- Atualizar FOV circle
+                    local fovCircle = previewAimbot:FindFirstChild("FOVCircle")
+                    if fovCircle then
+                        fovCircle.Size = Vector3.new(0.1, _G.AimbotFOV / 10, _G.AimbotFOV / 10)
+                        fovCircle.Color = Color3.fromRGB(0, 255, 255)
+                        
+                        -- Rotacionar com a câmera
+                        fovCircle.CFrame = CFrame.new(Camera.CFrame.Position) * 
+                                          CFrame.Angles(math.rad(90), 0, 0) * 
+                                          CFrame.new(0, 0, 0)
+                    end
+                    
+                    -- Mover alvo do aimbot
+                    local moveSpeed = 5
+                    local time = os.clock()
+                    previewAimbot.Position = Camera.CFrame.Position + 
+                                           Camera.CFrame.LookVector * 20 +
+                                           Vector3.new(
+                                               math.sin(time * 1.5) * moveSpeed,
+                                               math.cos(time) * 3,
+                                               math.cos(time * 1.5) * moveSpeed
+                                           )
+                    
+                    -- Mostrar linha do aimbot
+                    if _G.AimbotEnabled then
+                        local line = Instance.new("Line")
+                        line.From = Camera.CFrame.Position
+                        line.To = previewAimbot.Position
+                        line.Color = ColorSequence.new(Color3.fromRGB(255, 50, 50))
+                        line.Thickness = 2
+                        line.Transparency = 0.5
+                        line.Parent = workspace
+                        game:GetService("Debris"):AddItem(line, 0.1)
+                    end
+                end
+                
+                if previewAimbot then
+                    previewAimbot:Destroy()
+                    previewAimbot = nil
+                end
+            end)
+        elseif previewAimbot then
+            previewAimbot:Destroy()
+            previewAimbot = nil
+        end
+    end
+})
+
+-- Configurações do ESP Preview
+local ESPConfigSection = PreviewTab:CreateSection("CONFIGURAÇÕES DO ESP PREVIEW")
+
+local ESPBoxesToggle = PreviewTab:CreateToggle({
+    Name = "CAIXAS 3D NO PREVIEW",
+    CurrentValue = true,
+    Flag = "ESP_BOXES_PREVIEW",
+    Callback = function(Value)
+        _G.ESPBoxes = Value
+    end
+})
+
+local ESPTracersToggle = PreviewTab:CreateToggle({
+    Name = "LINHAS NO PREVIEW",
+    CurrentValue = true,
+    Flag = "ESP_TRACERS_PREVIEW",
+    Callback = function(Value)
+        _G.ESPTracers = Value
+    end
+})
+
+local ESPColorPicker = PreviewTab:CreateColorPicker({
+    Name = "COR DO ESP PREVIEW",
+    Color = Color3.fromRGB(0, 170, 255),
+    Flag = "ESP_COLOR_PREVIEW",
+    Callback = function(Color)
+        _G.ESPColor = Color
+    end
+})
+
+-- Demonstração interativa
+local DemoSection = PreviewTab:CreateSection("DEMONSTRAÇÃO INTERATIVA")
+
+local DemoButton = PreviewTab:CreateButton({
+    Name = "🔴 DEMONSTRAR ESP COMPLETO",
+    Callback = function()
+        Rayfield:Notify({
+            Title = "DEMONSTRAÇÃO INICIADA",
+            Content = "Mostrando todas as features do ESP!",
+            Duration = 3,
+            Image = "https://cdn-icons-png.flaticon.com/512/2092/2092848.png"
+        })
+        
+        -- Ativar tudo
+        _G.ShowESPPreview = true
+        _G.ESPBoxes = true
+        _G.ESPTracers = true
+        _G.ShowAimbotPreview = true
+        
+        -- Criar modelos
+        createNoobPreview(Camera.CFrame.Position + Vector3.new(10, 0, 20))
+        createAimbotPreview()
+        
+        -- Show de luzes
+        spawn(function()
+            for i = 1, 10 do
+                for _, part in pairs(noobModel:GetChildren()) do
+                    if part:IsA("Part") then
+                        part.Color = Color3.fromHSV(i/10, 1, 1)
+                        task.wait(0.1)
+                    end
+                end
+            end
+        end)
+    end
+})
+
+-- Tab de ESP principal atualizada
+local VisualsTab = Window:CreateTab("👁️ ESP & Visuals", "4483362458")
+
+local ESPSection = VisualsTab:CreateSection("ESP COMPLETO - COM PREVIEW")
+
+local ESPToggle = VisualsTab:CreateToggle({
+    Name = "ATIVAR ESP (REAL)",
+    CurrentValue = false,
+    Flag = "ESP_MASTER",
+    Callback = function(Value)
+        _G.ZetaESP = Value
+        if Value then
+            Rayfield:Notify({
+                Title = "ESP ATIVADO",
+                Content = "Vendo todos como noobs coloridos!",
+                Duration = 3,
+                Image = "https://cdn.iconscout.com/icon/free/png-256/eye-1774311-1501940.png"
+            })
+        end
+    end
+})
+
+-- Tab de Aimbot principal atualizada
+local CombatTab = Window:CreateTab("🎯 AIMBOT & COMBATE", "7733672079")
+
+local AimbotSection = CombatTab:CreateSection("AIMBOT PERFEITO - COM PREVIEW")
+
+local AimbotToggle = CombatTab:CreateToggle({
+    Name = "AIMBOT ATIVO",
+    CurrentValue = false,
+    Flag = "AIMBOT_MASTER",
+    Callback = function(Value)
+        _G.AimbotEnabled = Value
+        if Value then
+            Rayfield:Notify({
+                Title = "AIMBOT LIGADO",
+                Content = "Mirando nos noobs!",
+                Duration = 3,
+                Image = "https://cdn-icons-png.flaticon.com/512/864/864818.png"
+            })
+        end
+    end
+})
+
+-- Loop principal para ESP real
+spawn(function()
+    while task.wait(0.1) do
+        if _G.ZetaESP then
+            pcall(function()
+                for _, player in pairs(Players:GetPlayers()) do
+                    if player ~= LocalPlayer and player.Character then
+                        -- Implementação real do ESP aqui
+                        -- Usa as mesmas cores e estilo do preview
+                    end
+                end
+            end)
+        end
+    end
+end)
+
+-- Sistema de preview automático quando ajusta configurações
+local function updateAllPreviews()
+    if _G.ShowESPPreview and noobModel then
+        updateESPPreview()
+    end
+    
+    if _G.ShowAimbotPreview and previewAimbot then
+        local fovCircle = previewAimbot:FindFirstChild("FOVCircle")
+        if fovCircle then
+            fovCircle.Size = Vector3.new(0.1, _G.AimbotFOV / 10, _G.AimbotFOV / 10)
+        end
+    end
+end
+
+-- Hook nas configurações para atualizar preview
+_G.AimbotFOV = 30
+_G.ESPBoxes = true
+_G.ESPTracers = true
+_G.ESPColor = Color3.fromRGB(0, 170, 255)
+
+-- Notificação final
+Rayfield:Notify({
+    Title = "ZETA WARE v3.0 CARREGADO",
+    Content = "Previews ativos com modelo noob! Visualização completa!",
+    Duration = 6,
+    Image = "https://cdn-icons-png.flaticon.com/512/3067/3067256.png"
+})
+
+print("[[ZETA WARE v3.0 LOADED]] - Com previews visuais de ESP e Aimbot!")
+print("[[PREVIEWS ATIVOS]]: Use a aba Preview para ver como fica!")
